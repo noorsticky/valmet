@@ -1054,7 +1054,7 @@
         const hours = Array.from({ length: to - from + 1 }, (_, k) => from + k);
         const clashAt = items.filter((x) => x.clash).map((x) => x.t);
         const p = api.panel('panel--agenda', `
-          <div class="dcal" role="img" aria-label="Kalender för i dag: ${items.map((x) => `${x.t} ${x.title}`).join(', ')}. Två möten krockar kl ${clashAt.join(', ')}.">
+          <div class="dcal" role="img" aria-label="Kalender för i dag: ${items.map((x) => `${x.t} ${x.title}`).join(', ')}. ${clashAt.length ? `Två möten krockar kl ${clashAt.join(', ')}.` : ''}">
             <div class="dcal__head"><b>I dag</b><span>${date}</span></div>
             <div class="dcal__week">${['mån', 'tis', 'ons', 'tor', 'fre'].map((d, k) => `<span class="dcal__wd ${k === 3 ? 'is-today' : ''}">${d}<b>${29 + k > 30 ? 29 + k - 30 : 29 + k}</b></span>`).join('')}</div>
             <div class="dcal__grid">
@@ -1122,7 +1122,7 @@
           <div class="cal__head">Kalender · torsdag</div>
           <div class="cal__grid">
             <span class="cal__h">14:00</span><span class="cal__h">15:00</span><span class="cal__h">16:00</span>
-            <div class="ev ev--a">14:30 Budgetmöte</div>
+            <div class="ev ev--a">14:30 Planeringsmöte</div>
             <div class="ev ev--b">14:30 Avstämning underhåll</div>
             ${keepLisa ? '<div class="ev ev--lisa">15:30 Lisa – ledighet</div>' : ''}
           </div>
