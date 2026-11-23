@@ -313,7 +313,7 @@ const STORY = {
         const order = await api.mailSort([
           { id: 'kim', from: 'Kim Andersson', subject: 'Sjukanmälan', preview: 'Hej, jag är tyvärr sjuk i dag igen…' },
           { id: 'rapport', from: 'Ekonomi', subject: 'Månadsrapport produktion', preview: 'Påminnelse: rapporten ska in senast i dag kl 15.' },
-          { id: 'aw', from: 'Sara (HR)', subject: 'AW på fredag?', preview: 'Vem är på? 🍻 Svara gärna i dag så jag kan boka.' },
+          { id: 'aw', from: 'Sara (HR)', subject: 'AW på fredag?', preview: 'Vem är på? Svara gärna i dag så jag kan boka.' },
         ]);
         api.state.choices.C = order;
         await api.memory('Inkorgen är sorterad. Vi får se vad som hinner ikapp.', 'C');
@@ -1430,16 +1430,14 @@ const TOMAS_NODES = [
       const s = api.state;
       api.clock('11:50');
       if (s.track === 'A') {
-        api.loop('siren');
         api.tint('alarm');
         await api.title('11:50', 'Kokaren');
         await api.say('Strax före lunch lyfter lyftgänget en tung komponent förbi kokaren.', { narrator: true });
         await api.say('Lasten förskjuts. En del av den faller genom öppningen.', { narrator: true });
         api.sfx('heartbeat');
-        await api.say('Ali har fått den över benet! Larma!', { who: 'Jens, arbetsledare, i radion' });
+        await api.say('Ali har fått den över benet! Ring 112!', { who: 'Jens, arbetsledare, i radion' });
         await api.say('Benet är krossat. Arbetskamraterna stoppar allt och börjar räddningen.', { narrator: true, big: true });
         await api.wait(600);
-        api.stopLoop('siren');
         api.tint(null);
         const first = await api.choose({
           prompt: 'Ambulansen är på väg. Vad gör Tomas först?',
