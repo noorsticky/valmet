@@ -164,6 +164,8 @@ Alla repliker, tankar och berättarrader kan få inspelad röst. Kursen fungerar
 2. Spela in varje rad och spara den som mp3 i `assets/vo/` med filnamnet från manuset, t.ex. `u0830_29453a.mp3`.
 3. Kör `node tools/vo-manus.js` igen. Då uppdateras `js/vo-files.js`, och kursen spelar de filer som finns.
 
+**Med ElevenLabs:** `node tools/vo-studio.js` bygger `voiceover/rostverktyg.html`, som öppnas i webbläsaren på den egna datorn. Där klistrar man in sin API-nyckel, får ett förslag på röster (olika röster för personer som hörs i samma scen), skapar alla filer, lyssnar igenom och gör om enstaka rader. Röstval och färdiga filer sparas i webbläsaren, så man kan fortsätta senare. Zip-filen packas upp i `assets/vo/`, och sedan körs `node tools/vo-manus.js`.
+
 Ändras en text i `js/story.js` får raden ett nytt filnamn, eftersom den gamla inspelningen inte stämmer längre. Skriptet listar inspelningar som inte längre hör till någon rad.
 
 När rösten spelas ligger repliken kvar tills rösten är klar. Ett klick hoppar vidare. Med ljudet avstängt visas bara texten.
