@@ -18,8 +18,9 @@ const cfg = JSON.parse(fs.readFileSync(path.join(ROOT, 'voiceover/voices.json'),
 const csv = fs.readFileSync(path.join(ROOT, 'voiceover/manus.csv'), 'utf8').replace(/^﻿/, '').trim().split('\n');
 const head = csv.shift().split(';');
 const parse = (line) => (line.match(/("([^"]|"")*"|[^;]*)(;|$)/g) || []).slice(0, head.length).map((c) => c.replace(/;$/, '').replace(/^"|"$/g, '').replace(/""/g, '"'));
-// raderna utan talare är tankarna vid väckarklockan kl 06:00, innan man har valt person
-const ALARM = 'Tankar kl 06:00';
+// raderna utan talare är tankarna vid väckarklockan kl 06:00. Då har man inte valt person än
+// (det sker i spegeln 06:20), så de läses med berättarrösten
+const ALARM = 'Berättare';
 const rows = csv.map((l) => Object.fromEntries(parse(l).map((v, i) => [head[i], v])))
   .map((r) => ({ file: r.Fil, day: r.Dag, time: r.Tid, scene: r.Scen, who: r.Vem ? r.Vem.split(',')[0].trim() : ALARM, whoFull: r.Vem, kind: r.Typ, text: r.Text }));
 
@@ -94,7 +95,7 @@ const html = `<!doctype html>
 
   <section id="s2">
     <h2>2. Röster</h2>
-    <p>En rad per person. Personen får samma röst i alla dagar den är med i. Röd rad betyder att två personer med samma röst hörs i samma scen – det bör ändras.</p>
+    <p>En rad per person. Personen får samma röst i alla dagar den är med i, och tankarna läses med personens egen röst – lite lugnare än när personen pratar. Röd rad betyder att två personer med samma röst hörs i samma scen – det bör ändras.</p>
     <div class="row" style="margin-bottom:10px">
       <button id="suggest" disabled>Föreslå röster</button>
       <button class="ghost" id="saveSel">Spara röstval till fil</button>
@@ -141,7 +142,7 @@ const FLOWS = ['Ola', 'Ulrika', 'Tomas'];
 const flowTitle = { Ola: 'Olas dag', Ulrika: 'Ulrikas dag', Tomas: 'Tomas dag' };
 // gemensamma rader (06:00, 06:20) hörs i alla dagar, utom personens egen tanke vid kalendern
 const flowsOf = (r) => (r.day !== 'Gemensam' ? [r.day] : FLOWS.includes(r.who) ? [r.who] : FLOWS);
-const count = {}; rows.forEach((r) => { count[r.who] = (count[r.who] || 0) + 1; });
+const count = {}, thoughts = {}; rows.forEach((r) => { count[r.who] = (count[r.who] || 0) + 1; if (r.kind === 'Tanke') thoughts[r.who] = (thoughts[r.who] || 0) + 1; });
 const flowsOfWho = {}; rows.forEach((r) => { flowsOf(r).forEach((f) => { (flowsOfWho[r.who] = flowsOfWho[r.who] || new Set()).add(f); }); });
 const speakers = Object.keys(count).sort((a, b) => (a === 'Berättare' ? -1 : b === 'Berättare' ? 1 : count[b] - count[a]));
 const together = (a, b) => [...flowsOfWho[a]].some((f) => flowsOfWho[b].has(f));
@@ -244,7 +245,7 @@ const hardClash = (who) => clashes(who).filter((o) => sameScene(who, o));
 function renderPeople() {
   const opts = '<option value="">– välj röst –</option>' + voices.map((v) => '<option value="' + v.voice_id + '">' + esc(label(v)) + '</option>').join('');
   $('#people').innerHTML = speakers.map((w) => '<tr data-who="' + esc(w) + '"><td><b>' + esc(w) + '</b></td><td>' +
-    [...flowsOfWho[w]].map((f) => '<span class="chip">' + f + '</span>').join('') + '</td><td class="n">' + count[w] +
+    [...flowsOfWho[w]].map((f) => '<span class="chip">' + f + '</span>').join('') + '</td><td class="n">' + count[w] + (thoughts[w] ? '<br>varav ' + thoughts[w] + ' tankar' : '') +
     '</td><td><select>' + opts + '</select><span class="warn"></span></td><td><button class="ghost small" data-play>Provlyssna</button></td></tr>').join('');
   document.querySelectorAll('#people tr').forEach((tr) => {
     const w = tr.dataset.who, s = tr.querySelector('select'), b = tr.querySelector('[data-play]');
