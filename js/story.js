@@ -39,9 +39,9 @@ const STORY = {
     { id: 'ola', name: 'Ola', age: 42, role: 'Produktionschef', pronoun: 'han', img: 'assets/people/ola.webp',
       day: 'B', theme: 'Produktion och press',
       desc: 'Du ansvarar för en produktion där störningar snabbt påverkar både leverans och människor. Dagen handlar om att hålla produktionen igång, lösa problem och samtidigt hantera de risker som dyker upp. Beslut behöver ofta fattas snabbt, och det du gör påverkar hur andra agerar.' },
-    { id: 'tomas', name: 'Tomas', age: 54, role: 'Sitemanager', pronoun: 'han', img: 'assets/people/tomas.webp',
+    { id: 'tomas', name: 'Tomas', age: 54, role: 'Site Manager', pronoun: 'han', img: 'assets/people/tomas.webp',
       day: 'C', theme: 'Förändring och samordning',
-      desc: 'Du ansvarar för arbete som ska genomföras på en plats där du inte alltid känner till alla förutsättningar i förväg. När arbetet väl drar igång kan verkligheten se annorlunda ut än planeringen. Din dag handlar om att hålla ihop helheten, hantera det oväntade och se till att arbetet kan genomföras säkert även när förutsättningarna förändras.' },
+      desc: 'Du leder Valmets arbete under ett planerat stopp hos kund. Flera entreprenörer arbetar samtidigt och förutsättningarna kan förändras snabbt. Din uppgift är att hålla ihop Valmets arbete, samordna med kunden och andra entreprenörer och se till att arbetet kan genomföras säkert enligt plan.' },
   ],
 
   nodes: [
@@ -1149,19 +1149,21 @@ function buildUlrikaReflection(s) {
 }
 
 /* =====================================================================
-   TOMAS DAG – spår 3 ”Det påverkar inte er”
+   TOMAS DAG – spår 3 ”Har något förändrats?”
    Arbete inne i en kokare under ett produktionsstopp. En annan entreprenör
    lyfter material ovanför. Lyftvägen ändras under förmiddagen utan att
    Valmet får veta det. Kritiskt val kl 07:30, konsekvens kl 11:50.
+   Röd tråd: planering → separata arbetsbilder → förändring → informationen
+   stannar lokalt → den gamla planen lever vidare → arbetena överlappar.
    Signaler som i Ulrikas dag: sådant som borde ha fått arbetet att stoppas.
    ===================================================================== */
 const T_BAD = ['parallellt', 'ertlyft'];
 const T_GOOD = ['skiss', 'klartecken'];
 const T_OPTIONS = [
-  { id: 'parallellt', label: '”Bra, då kör vi parallellt. Säg till om något ändras.”' },
-  { id: 'ertlyft',    label: '”Ni har koll på ert lyft, vi har koll på vårt.”' },
-  { id: 'skiss',      label: '”Vi ritar in lyftvägen tillsammans och spärrar av hela vägen, inte bara toppen.”' },
-  { id: 'klartecken', label: '”Inget lyft nära kokaren utan gemensamt klartecken. Ändras något stannar vi.”' },
+  { id: 'parallellt', label: '”Okej. Säg till om det blir någon förändring.”' },
+  { id: 'ertlyft',    label: '”Bra. Då håller ni ert område och vi vårt.”' },
+  { id: 'skiss',      label: '”Kan vi markera lyftvägen innan vi börjar, så att båda lagen vet var den går?”' },
+  { id: 'klartecken', label: '”Ring mig innan ni lyfter. Behöver lyftvägen ändras stämmer vi av igen.”' },
 ];
 const T_SAID = Object.fromEntries(T_OPTIONS.map((o) => [o.id, o.label]));
 const T_SIGNALS = {
@@ -1170,8 +1172,6 @@ const T_SIGNALS = {
   s3: { time: '10:15', text: 'lyftgängets prat om en ny väg' },
   s4: { time: '11:10', text: 'skrapet ovanför öppningen' },
 };
-// sidohändelsernas repliker beror på vad Tomas sa först kl 07:30
-const tSide = (s, parallellt, ertlyft) => (s.choices.A === 'ertlyft' ? ertlyft : parallellt);
 
 const TOMAS_NODES = [
   /* ------------------------------------------------------------ 06:50 */
@@ -1182,9 +1182,9 @@ const TOMAS_NODES = [
       api.clock('06:50');
       api.loop('car');
       await api.title('06:50', 'På väg till bruket');
-      await api.say('Dag två av stoppet. Kokaren ska vara stängd på torsdag.', { who: 'Tomas', inner: true });
-      await api.say('Fyra dagar. Tre företag. En kokare.', { who: 'Tomas', inner: true });
-      await api.say('Det brukar gå. Om alla vet vad de andra gör.', { who: 'Tomas', inner: true });
+      await api.say('Dag två av stoppet. Vi ska vara klara med jobbet på kokaren på torsdag.', { who: 'Tomas', inner: true });
+      await api.say('Lyftgänget ska också in där i dag. Vi får se hur de ligger till på morgonmötet.', { who: 'Tomas', inner: true });
+      await api.say('Förhoppningsvis flyter det på bättre i dag.', { who: 'Tomas', inner: true });
       api.stopLoop('car');
     },
   },
@@ -1223,11 +1223,13 @@ const TOMAS_NODES = [
       api.loop('room');
       api.cinematic(true);
       await api.title('07:30', replay ? 'Samordningsmötet – igen' : 'Samordningsmötet');
-      await api.say('Valmet går in i kokaren nio. Vi har ingen tid att tappa.', { who: 'Karin, kundens projektledare' });
-      await api.say('Vi ska flytta lite material under dagen. Ett kort lyft. Det påverkar inte er.', { who: 'Mikael, lyftledare' });
-      await api.say('Var går lyftvägen?', { who: 'Jens, arbetsledare' });
-      await api.say('Vid sidan av. Vi spärrar av där uppe.', { who: 'Mikael, lyftledare' });
-      await api.say('Ingen skiss. Ingen tid satt. Alla tittar på dig.', { narrator: true });
+      await api.say('Valmet, hur ligger ni till i kokaren? Följer ni planen?', { who: 'Karin, kundens projektledare' });
+      await api.say('Ja, vi räknar med att köra enligt plan i dag.', { who: 'Tomas' });
+      await api.say('Vi har ett lyft som ska förbi där under förmiddagen.', { who: 'Mikael, annan entreprenör' });
+      await api.say('Var går ni med lasten?', { who: 'Jens, arbetsledare' });
+      await api.say('På utsidan av kokaren. Vi spärrar av när vi lyfter.', { who: 'Mikael, annan entreprenör' });
+      await api.say('Bra. Något mer som vi behöver ta här?', { who: 'Karin, kundens projektledare' });
+      await api.say('Ingen säger någon exakt tid för lyftet. Karin är på väg till nästa punkt.', { narrator: true });
       api.cinematic(false);
 
       let pick;
@@ -1238,7 +1240,7 @@ const TOMAS_NODES = [
           options: T_OPTIONS.filter((o) => T_BAD.includes(o.id)), kind: 'key', badge: 'A',
           timer: 14, timeoutId: 'parallellt', timerLabel: 'Karin tittar på klockan…',
         });
-        if (api.lastTimedOut) await api.say('Mötet ska vidare, och Tomas säger det som känns smidigast: ”Då kör vi parallellt.”', { narrator: true });
+        if (api.lastTimedOut) await api.say('Mötet ska vidare, och Tomas säger det som känns smidigast: ”Okej. Säg till om det blir någon förändring.”', { narrator: true });
       } else {
         const tried = new Set(api.state.triedA || []);
         while (true) {
@@ -1262,10 +1264,10 @@ const TOMAS_NODES = [
       if (!api.state.firstA) api.state.firstA = pick;
 
       const replies = {
-        parallellt: ['Mikael nickar. Karin skriver något och bläddrar vidare.', 'Bra. Då är vi överens.', 'Karin, kundens projektledare'],
-        ertlyft: ['Mikael ler lite.', 'Exakt. Vi håller oss ur vägen för varandra.', 'Mikael, lyftledare'],
-        skiss: ['Det blir tyst. Sedan tar Mikael pennan och ritar på tavlan.', 'Här går vi. Okej, vi drar bandet hela vägen runt.', 'Mikael, lyftledare'],
-        klartecken: ['Karin suckar, men nickar.', 'Rimligt. Jag ringer dig innan vi lyfter.', 'Mikael, lyftledare'],
+        parallellt: ['Mikael nickar. Karin skriver något och går vidare.', 'Absolut. Då är vi överens.', 'Mikael, annan entreprenör'],
+        ertlyft: ['Mikael nickar.', 'Det låter bra. Vi håller oss på vår sida.', 'Mikael, annan entreprenör'],
+        skiss: ['Mikael tar pennan och ritar på tavlan.', 'Här går vi. Vi sätter ut bandet längs hela vägen.', 'Mikael, annan entreprenör'],
+        klartecken: ['Karin nickar och antecknar.', 'Rimligt. Jag ringer dig innan vi lyfter.', 'Mikael, annan entreprenör'],
       }[pick];
       await api.say(replies[0], { narrator: true });
       await api.say(replies[1], { who: replies[2] });
@@ -1295,9 +1297,8 @@ const TOMAS_NODES = [
       });
       api.state.choices.B = pick;
       if (pick === 'genomgang') {
-        await api.say('Tomas står med när laget går igenom tillträde, ventilation och radio.', { narrator: true });
-        await api.say('Radio på kanal två. Ropar ni, svarar jag.', { who: 'Tomas' });
-        await api.say('Skönt. Då vet vi vem vi når.', { who: 'Jens, arbetsledare' });
+        await api.say('Vi tar jobbet steg för steg. Tillträde, avspärrning, kommunikation och vad som händer runt omkring oss i dag.', { who: 'Jens, arbetsledare' });
+        await api.say('Radio kanal två. Ändras något runt kokaren tar ni kontakt innan ni fortsätter.', { who: 'Tomas' });
       } else {
         await api.say('Du har koll, Jens. Jag måste till Karin.', { who: 'Tomas' });
         await api.say('Visst. Vi kör.', { who: 'Jens, arbetsledare', small: true });
@@ -1314,11 +1315,10 @@ const TOMAS_NODES = [
     async play(api) {
       api.clock('09:30');
       await api.title('09:30', 'Platskontoret');
-      await api.say('Linjen behöver komma i gång tidigare. Kan ni stänga kokaren på onsdag i stället?', { who: 'Karin, kundens projektledare' });
-      await api.say(api.state.choices.B === 'kund'
-        ? 'Du var ju här i stället för på genomgången, så jag antar att ni ligger bra till.'
-        : 'Jag vet att det är tajt. Men allt som går att köra samtidigt måste köras samtidigt.', { who: 'Karin, kundens projektledare' });
-      await api.say('En dag kortare. Samma kokare. Samma antal händer.', { who: 'Tomas', inner: true });
+      await api.say('Hur ser det ut för er? Finns det någon möjlighet att vara klara redan på onsdag?', { who: 'Karin, kundens projektledare' });
+      await api.say('Vi hade torsdag i planen.', { who: 'Tomas' });
+      await api.say('Jag vet. Produktionen tittar på om vi kan tidigarelägga uppstarten, så jag behöver veta vad som är möjligt.', { who: 'Karin, kundens projektledare' });
+      await api.say('En dag tidigare. Samma jobb.', { who: 'Tomas', inner: true });
     },
   },
 
@@ -1331,11 +1331,11 @@ const TOMAS_NODES = [
       api.loop('factory');
       await api.title('09:50', 'Ovanför kokaren');
       api.signal({ id: 's2', x: 6, y: 30, w: 16, h: 20, line: 'Pallarna står i lyftvägen. Lasten ska gå närmare kokaren nu.' });
-      await api.say('Pallarna står i vägen. Vi får ta den andra sidan, närmare kokaren.', { who: 'Mikael, lyftledare' });
-      await api.say('Ska vi inte säga till Valmet?', { who: 'Lyftare' });
-      await api.say(tSide(api.state,
-        'Tomas sa ju att det kör parallellt. Det är ett kort lyft.',
-        'Tomas sa ju att vi har koll på vårt. Vi kör.'), { who: 'Mikael, lyftledare' });
+      await api.say('Pallarna står kvar. Vi kommer inte förbi där.', { who: 'Mikael, lyftledare' });
+      await api.say('Ska vi gå på andra sidan i stället?', { who: 'Lyftare' });
+      await api.say('Ja, vi tar den vägen. Spärra av där borta.', { who: 'Mikael, lyftledare' });
+      await api.say('Valmet är väl inne vid kokaren?', { who: 'Lyftare' });
+      await api.say('Ja, men vi går utanför deras område.', { who: 'Mikael, lyftledare' });
       await api.say('Ändringen stannar i deras lag.', { narrator: true });
       api.stopLoop('factory');
     },
@@ -1361,8 +1361,9 @@ const TOMAS_NODES = [
       api.state.break = pick;
       if (pick === 'smaprat') {
         await api.say('Hur går det där uppe?', { who: 'Tomas' });
-        await api.say('Det rullar. Vi fick byta väg, pallarna stod i vägen. Inget märkvärdigt.', { who: 'Lyftare' });
-        api._foundSignal('s3', '”Vi fick byta väg.” Ingen har sagt något till Valmet.');
+        await api.say('Vi fick gå på andra sidan i stället. Det stod grejer i vägen där vi skulle fram.', { who: 'Lyftare' });
+        await api.say('Okej.', { who: 'Tomas' });
+        api._foundSignal('s3', 'Lyftvägen har ändrats.');
         await api.wait(1600);
       } else {
         await api.say(pick === 'mejl' ? 'Tolv olästa. Elva handlar om tidplanen.' : 'Allt bra hemma. Han lovar att vara hemma till middag.', { who: 'Tomas', inner: true });
@@ -1383,15 +1384,16 @@ const TOMAS_NODES = [
       const order = await api.mailSort([
         { id: 'karin', from: 'Karin (kunden)', subject: 'Missat samtal', preview: 'Ring mig om onsdag. Linjen vill ha besked före lunch.' },
         { id: 'inkop', from: 'Inköp', subject: 'Packningarna är försenade', preview: 'Leveransen kommer i morgon eftermiddag i stället.' },
-        { id: 'jens', from: 'Jens (radio)', subject: 'Kanal två', preview: 'Det rör sig mycket ovanför oss. Vet du något?' },
+        { id: 'jens', from: 'Jens (radio)', subject: 'Kanal två', preview: 'Tomas, vet du vad de håller på med ovanför oss? Vi hör en del där uppe.' },
       ]);
       api.state.choices.C = order;
       if (order[0] === 'jens') {
-        await api.say('Vad hör ni, Jens?', { who: 'Tomas' });
-        await api.say('Skrap och röster. Lyftgänget, antar jag.', { who: 'Jens, arbetsledare' });
+        await api.say('Tomas, vet du vad de håller på med ovanför oss? Vi hör en del där uppe.', { who: 'Jens, arbetsledare, i radion' });
         await api.say(api.state.track === 'A'
-          ? 'De sa att det inte påverkar oss. Jag hör med Mikael efter lunch.'
-          : 'Mikael ringer innan de lyfter. Så har vi bestämt.', { who: 'Tomas' });
+          ? 'De har ett lyft i dag. Jag kollar var de är någonstans.'
+          : api.state.choices.A === 'klartecken'
+            ? 'De har ett lyft i dag. Mikael ringer innan de lyfter, så har vi bestämt.'
+            : 'De har ett lyft i dag, längs vägen vi markerade. Jag kollar var de är någonstans.', { who: 'Tomas' });
       } else if (order[order.length - 1] === 'jens') {
         await api.say('Jens anrop ligger kvar sist. Radion är tyst igen.', { narrator: true });
       }
@@ -1408,11 +1410,11 @@ const TOMAS_NODES = [
       api.loop('factory');
       await api.title('11:10', 'Inne i kokaren');
       api.signal({ id: 's4', x: 56, y: 15, w: 16, h: 18, line: 'Skrap ovanför öppningen. Någon lyfter nära.' });
-      await api.say('Hör ni? Det skrapar ovanför öppningen.', { who: 'Ali, montör' });
-      await api.say(api.state.choices.B === 'genomgang'
-        ? 'Det är lyftgänget. Tomas sa att det inte påverkar oss.'
-        : 'Det är lyftgänget. Tomas är upptagen med kunden. Vi jobbar på.', { who: 'Jens, arbetsledare' });
-      await api.say('Ingen går upp och tittar.', { narrator: true });
+      await api.say('Vad är det som skrapar där uppe?', { who: 'Ali, montör' });
+      await api.say('Det är nog lyftgänget.', { who: 'Jens, arbetsledare' });
+      await api.say('Ska vi gå ut?', { who: 'Ali, montör' });
+      await api.say('Jag har inte hört något. De skulle ju hålla sig på andra sidan.', { who: 'Jens, arbetsledare' });
+      await api.say('Arbetet fortsätter.', { narrator: true });
       api.stopLoop('factory');
     },
   },
@@ -1433,10 +1435,10 @@ const TOMAS_NODES = [
         api.tint('alarm');
         await api.title('11:50', 'Kokaren');
         await api.say('Strax före lunch lyfter lyftgänget en tung komponent förbi kokaren.', { narrator: true });
-        await api.say('Lasten förskjuts. En del av den faller genom öppningen.', { narrator: true });
+        await api.say('Lasten förskjuts när den passerar kokaren. En del av lasten faller genom öppningen.', { narrator: true });
         api.sfx('heartbeat');
-        await api.say('Ali har fått den över benet! Ring 112!', { who: 'Jens, arbetsledare, i radion' });
-        await api.say('Benet är krossat. Arbetskamraterna stoppar allt och börjar räddningen.', { narrator: true, big: true });
+        await api.say('Stopp! Stopp! Ali är träffad. Ring 112!', { who: 'Jens, arbetsledare, i radion' });
+        await api.say('Allt arbete stoppas. Räddningsinsatsen börjar.', { narrator: true, big: true });
         await api.wait(600);
         api.tint(null);
         const first = await api.choose({
@@ -1457,27 +1459,24 @@ const TOMAS_NODES = [
           await api.say('Bakom honom står laget kvar vid kokaren. Ingen har sagt vart de ska ta vägen.', { narrator: true });
         } else {
           await api.say('Vem ändrade lyftvägen?', { who: 'Tomas' });
-          await api.say('Pallarna stod i vägen. Ni sa ju att det inte påverkade er.', { who: 'Mikael, lyftledare' });
+          await api.say('Pallarna stod i vägen. Vi gick ju utanför ert område.', { who: 'Mikael, lyftledare' });
           await api.say('Frågan om vem kan vänta. Laget kan inte det.', { narrator: true });
         }
-        await api.say('Två arbeten, bedömda var för sig. En ändring som ingen gick igenom tillsammans. Inget klartecken.', { narrator: true });
-        await api.say(s.choices.A === 'ertlyft' ? '”Ni har koll på ert lyft, vi har koll på vårt.”' : '”Då kör vi parallellt. Säg till om något ändras.”', { who: 'Tomas, i morse', small: true });
-        await api.bigQuestion('Vad hade kunnat stoppa lyftet i tid?');
+        await api.say('Lyftet var planerat. Valmets arbete var planerat. Men när lyftvägen ändrades förändrades också förutsättningarna för arbetet vid kokaren.', { narrator: true });
+        await api.say(T_SAID[s.choices.A], { who: 'Tomas, i morse', small: true });
+        await api.bigQuestion('När borde arbetena ha samordnats på nytt?');
         s.accident = true;
       } else {
         api.loop('factory');
         await api.title('11:50', 'Vid kokaren');
         await api.say(s.choices.A === 'skiss'
-          ? 'Tomas, pallarna står i vägen. Vi måste gå närmare kokaren än vi ritade.'
-          : 'Tomas, vi behöver ändra lyftvägen. Den går närmare kokaren nu. Klartecken?', { who: 'Mikael, lyftledare, i telefon' });
-        await api.say('Då stannar vi. Ingen lyfter förrän kokaren är tom.', { who: 'Tomas' });
-        await api.say('Jens, ta ut laget. Vi tar lunch nu i stället.', { who: 'Tomas, i radion' });
-        await api.say('Uppfattat. Alla ut.', { who: 'Jens, arbetsledare' });
-        await api.say('Laget klättrar ut. Mikael drar bandet runt den nya vägen och lyfter när öppningen är tom.', { narrator: true });
-        await api.say(s.choices.B === 'genomgang'
-          ? 'Bra att vi hade radion. Därinne hör man ingenting.'
-          : 'Bra att du ringde. Därinne hör man ingenting.', { who: 'Ali, montör' });
-        await api.say('Lyftet tog tjugo minuter extra. Ingen var under det.', { narrator: true });
+          ? 'Tomas, vi kommer inte fram där vi markerade. Vi behöver ta lasten på andra sidan, närmare kokaren.'
+          : 'Tomas, vi kommer inte fram som vi tänkte. Vi behöver ta lasten på andra sidan, närmare kokaren.', { who: 'Mikael, lyftledare, i telefon' });
+        await api.say('Okej. Vänta med lyftet. Jag tar ut vårt folk så tittar vi på det tillsammans.', { who: 'Tomas' });
+        await api.say('Jens, pausa och ta ut laget. Lyftvägen har ändrats.', { who: 'Tomas, i radion' });
+        await api.say('Uppfattat.', { who: 'Jens, arbetsledare' });
+        await api.say('Valmets lag går ut. Tomas och Mikael kontrollerar den nya lyftvägen och uppdaterar avspärrningen.', { narrator: true });
+        await api.say('Tjugo minuter senare kan lyftet genomföras.', { narrator: true });
         api.stopLoop('factory');
       }
     },
@@ -1495,8 +1494,8 @@ const TOMAS_NODES = [
       await api.title('17:20', 'På väg hem');
       await api.say('Jag behöver inte kunna varje lyft. Men jag måste märka när något har ändrats.', { who: 'Tomas', inner: true });
       await api.say(s.accident
-        ? 'Det var ett kort lyft, sa de. Och jag nöjde mig med det.'
-        : 'Tjugo minuter. Det var vad det kostade att stanna.', { who: 'Tomas', inner: true });
+        ? 'Det var inte lyftet vi missade. Det var förändringen.'
+        : 'Tjugo minuter extra. Det var vad det kostade att stämma av på nytt.', { who: 'Tomas', inner: true });
       await api.say('Ta en stund och tänk tillbaka på din dag.', { narrator: true });
       api.cinematic(false);
       s.reflection = await api.reflect(buildTomasReflection(s));
@@ -1526,8 +1525,8 @@ function buildTomasReflection(s) {
       { time: '08:00', text: { genomgang: 'Du gick med på genomgången innan inträdet.', kund: '”Du har koll, Jens.” Kunden fick gå först.' }[s.choices.B] },
       order.length && { time: '10:40', text: `Du tog ${callName[order[0]]} först.${order[order.length - 1] === 'jens' ? ' Jens anrop fick vänta längst.' : ''}` },
       rewound
-        ? { time: '11:50', was: 'Först: lasten föll genom öppningen och Ali fick benet krossat.', text: 'Andra gången: lyftet väntade tills kokaren var tom.', key: true }
-        : { time: '11:50', text: 'Lyftet väntade tills kokaren var tom.', key: true },
+        ? { time: '11:50', was: 'Först: lasten föll genom öppningen och Ali träffades.', text: 'Andra gången: ni stämde av den nya lyftvägen innan lyftet.', key: true }
+        : { time: '11:50', text: 'Ni stämde av den nya lyftvägen innan lyftet.', key: true },
       { time: '★', text: `Du såg ${seen.length} av ${possible.length} signaler under dagen.`, key: true },
     ].filter(Boolean),
   });
@@ -1539,15 +1538,15 @@ function buildTomasReflection(s) {
       question: `Första gången sa du ${T_SAID[s.firstA]} Vad tror du gör att det känns rimligt i stunden?`,
       hint: 'Det finns inga rätt eller fel svar här. Välj det som känns närmast.',
       options: [
-        { id: 'kort', label: 'Det var ju bara ett kort lyft' },
+        { id: 'kort', label: 'Lyftet skulle ju gå på utsidan' },
         { id: 'deras', label: 'Lyftet var deras ansvar' },
         { id: 'tid', label: 'Tidplanen var pressad' },
         { id: 'bedomt', label: 'Vårt arbete var ju riskbedömt' },
       ],
       respond: (id) => ({
-        kort: 'Ett lyft är kort tills planen ändras. Det är ändringen som behöver bedömas, inte bara lyftet som det beskrevs i morse.',
+        kort: 'Det stämde, när mötet hölls. Det är ändringen under dagen som behöver fångas upp, inte bara lyftet som det beskrevs i morse.',
         deras: 'Lyftet var deras. Men personerna under det var dina. När arbeten möts finns ansvaret i mötet mellan dem.',
-        tid: 'Tidspress gör att parallellt arbete känns som enda vägen. Ett gemensamt klartecken tar några minuter, och det är de minuterna som skyddar.',
+        tid: 'Pressen behöver inte vara ett krav för att påverka. En ny avstämning tar några minuter, och det är de minuterna som skyddar.',
         bedomt: 'Båda arbetena var bedömda, var för sig. Risken uppstod där de möttes, och den hade ingen bedömt.',
       }[id]),
     });
@@ -1557,11 +1556,11 @@ function buildTomasReflection(s) {
   steps.push({
     type: 'text', id: 'signal', eyebrow: 'Signalerna',
     question: !missed.length
-      ? 'Du såg alla fyra signalerna. Vid vilken av dem borde arbetet ha stoppats, och vem borde ha gjort det?'
-      : `Du såg ${seen.length} av ${possible.length} signaler. Det som gick förbi: ${list(missed)}. Vid vilken signal borde arbetet ha stoppats?`,
+      ? 'Du såg alla fyra signalerna. Vid vilken av dem borde arbetena ha samordnats på nytt, och vem borde ha tagit initiativet?'
+      : `Du såg ${seen.length} av ${possible.length} signaler. Det som gick förbi: ${list(missed)}. Vid vilken signal borde arbetena ha samordnats på nytt?`,
     placeholder: 'En signal, eller en tanke …',
     hint: 'Det du skriver stannar här, på din skärm.',
-    respond: (t) => (t ? 'Bra. En ändrad förutsättning är en signal i sig. Den behöver inte vara farlig för att vara skäl att stanna.' : 'Helt okej. Frågan får följa med dig ändå.'),
+    respond: (t) => (t ? 'Bra. En ändrad förutsättning är en signal i sig. Den behöver inte se farlig ut för att vara skäl att samordna på nytt.' : 'Helt okej. Frågan får följa med dig ändå.'),
   });
 
   /* 4. I din vardag */
@@ -1572,14 +1571,14 @@ function buildTomasReflection(s) {
     respond: (v) => (v <= 2
       ? 'Då kan det vara lätt att missa när det väl händer. Fråga dig: vem mer jobbar här i dag, och vet de var mitt lag är?'
       : v === 3
-        ? 'Då vet du hur snabbt planer glider isär. En gemensam skiss och ett klartecken räcker långt.'
-        : 'Då behövs en fast rutin: gemensam genomgång, en karta över riskzoner och en person som ger klartecken innan lyft.'),
+        ? 'Då vet du hur snabbt planer glider isär. En fråga räcker långt: har något förändrats sedan vi planerade jobbet?'
+        : 'Då behövs en fast rutin: gemensam genomgång, en karta över riskzoner och en tydlig överenskommelse om när ni stämmer av igen.'),
   });
 
   /* 5. Mandatet */
   steps.push({
     type: 'choice', id: 'mandat', eyebrow: 'Mandatet',
-    question: 'Vem skulle ha haft mandat att stoppa arbetet när lyftvägen ändrades?',
+    question: 'Vem borde ha tagit initiativ till ny samordning när lyftvägen ändrades?',
     hint: 'Välj det som ligger närmast hur det fungerar hos er.',
     options: [
       { id: 'alla', label: 'Alla som ser risken' },
@@ -1588,10 +1587,10 @@ function buildTomasReflection(s) {
       { id: 'vet', label: 'Jag är inte säker' },
     ],
     respond: (id) => ({
-      alla: 'Ja. Och det behöver sägas högt innan arbetet börjar, så att en montör vet att den får stoppa ett lyft från ett annat företag.',
-      jag: 'Ja, du har det mandatet. Men du var inte där. Därför behövs också ett klartecken som inte hänger på att du råkar se lyftet.',
-      kund: 'Kunden äger samordningen på sin anläggning. Men det fråntar ingen av er ansvaret att stoppa när ni ser en ändring.',
-      vet: 'Det är vanligt, och just därför farligt. Bestäm det på samordningsmötet: vem ger klartecken och vem får stoppa.',
+      alla: 'Ja. Och det behöver sägas högt innan arbetet börjar, så att en montör vet att den får pausa och fråga, även när det gäller ett annat företags arbete.',
+      jag: 'Ja, du har det mandatet. Men du var inte där. Därför behövs en överenskommelse om när andra hör av sig, så att det inte hänger på att du råkar se ändringen.',
+      kund: 'Kunden äger samordningen på sin anläggning. Men det fråntar ingen av er ansvaret att säga till när ni ser en ändring.',
+      vet: 'Det är vanligt, och just därför farligt. Bestäm det på samordningsmötet: vem hör av sig när något ändras, och vem får pausa arbetet.',
     }[id]),
   });
 
@@ -1599,9 +1598,9 @@ function buildTomasReflection(s) {
   steps.push({
     type: 'takeaways', eyebrow: 'Att ta med sig', title: 'När arbeten möts',
     items: [
-      { lead: 'Bedömt var för sig är inte bedömt tillsammans.', text: 'Risken uppstår där arbetena möts.' },
-      { lead: 'En ändring är en ny situation.', text: 'Ny lyftväg betyder ny bedömning, även om lyftet är kort.' },
-      { lead: 'Klartecken före lyft.', text: 'Ingen last rör sig förrän alla vet att riskzonen är tom.' },
+      { lead: 'Har något förändrats sedan vi planerade jobbet?', text: 'Det är frågan att ställa under hela dagen, inte bara på morgonmötet.' },
+      { lead: 'Om svaret är ja:', text: 'behöver vi stanna och samordna på nytt?' },
+      { lead: 'Bestäm vad som utlöser en ny avstämning.', text: '”Ring mig innan ni lyfter” fungerar, eftersom alla vet när det gäller.' },
     ],
   });
 
@@ -1611,9 +1610,9 @@ function buildTomasReflection(s) {
     question: 'Vad gör du nästa gång flera företag jobbar på samma plats?',
     hint: 'Välj ett eller flera – eller skriv med egna ord.',
     options: [
-      'Jag ser till att samtidiga arbeten ritas in på en gemensam skiss.',
-      'Jag kräver ett gemensamt klartecken innan lyft nära mitt lag.',
-      'Jag stoppar arbetet när förutsättningarna ändras, och hör sedan med rätt personer.',
+      'Jag frågar: har något förändrats sedan vi planerade jobbet?',
+      'Jag kommer överens om vad som gör att vi stämmer av på nytt.',
+      'Jag pausar arbetet när förutsättningarna ändras, och samordnar sedan med rätt personer.',
       'Jag ser till att alla i laget vet att de får säga stopp.',
     ],
     ownPlaceholder: 'Mitt eget åtagande …',
@@ -1690,7 +1689,7 @@ STORY.days.tomas = {
   id: 'tomas', own: true, nodes: [STORY.nodes[0], STORY.nodes[1], ...TOMAS_NODES],
   critical: 't0730', consequence: 't1150', end: 'tend', overview: 't1040', sideFocus: 't0950',
   bad: T_BAD, chain: ['t1150', 't1110', 't0950', 't0730'],
-  healedText: 'Lyftet väntade tills kokaren var tom.', endBanner: 'Din dag – samordnad och skadefri.', reportHead: 'Dagrapport · Kokaren',
+  healedText: 'Den nya lyftvägen stämdes av innan lyftet.', endBanner: 'Din dag – samordnad och skadefri.', reportHead: 'Dagrapport · Kokaren',
   agenda: [
     { t: '07:30', d: 30, title: 'Site morning meeting', color: 'blue' },
     { t: '08:00', d: 30, title: 'Genomgång med arbetsledare', color: 'green' },
@@ -1707,7 +1706,7 @@ STORY.days.tomas = {
   summary: (s) => [
     T_BAD.includes(s.firstA) ? `Kl 07:30 blev det först ${T_SAID[s.firstA]} Andra gången: ${T_SAID[s.choices.A]}` : `Kl 07:30 sa du ${T_SAID[s.choices.A]}`,
     `Du såg ${(s.signals || []).length} av 4 signaler under dagen.`,
-    'Lyftet väntade tills kokaren var tom.',
+    'Den nya lyftvägen stämdes av innan lyftet.',
   ],
   dev(state, qs, past) {
     if (past('t0815')) state.choices.B = qs.get('b') === 'genomgang' ? 'genomgang' : 'kund';

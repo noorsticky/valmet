@@ -87,7 +87,7 @@ noder dagen har och vilket val som är det kritiska (`critical`), var konsekvens
 - **Ulrikas dag** (dag A, spår 2 ”Vi löser det”): kritiskt val 08:30, konsekvens 16:10.
   Den har också fyra signaler som deltagaren kan upptäcka (`api.signal`, `api.notify`).
   Skiftrapporten visar hur många man såg.
-- **Tomas dag** (dag C, ”Det påverkar inte er”): arbete inne i en kokare när en annan entreprenör lyfter ovanför.
+- **Tomas dag** (dag C, ”Har något förändrats?”): arbete inne i en kokare när en annan entreprenör lyfter ovanför.
   Kritiskt val 07:30, konsekvens 11:50, fyra signaler. Bygger på kundens scenario ”Arbete inne i kokaren”.
 
 ### Ikoner i Ulrikas och Tomas dagar
